@@ -1,0 +1,11 @@
+.DS_Store
+/build/
+/coverage.out
+*.test
+.env
+.env.*
+!.env.example
+/.secrets/
+*.key
+*.p12
+*.pfx
