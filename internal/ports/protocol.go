@@ -71,6 +71,7 @@ const (
 type CertificateInfo struct {
 	Subject, Issuer, SerialNumber, SHA256Fingerprint string
 	DNSNames                                         []string
+	IPAddresses                                      []string
 	NotBefore, NotAfter                              time.Time
 }
 

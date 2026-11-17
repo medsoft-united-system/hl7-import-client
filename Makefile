@@ -1,15 +1,18 @@
 GO ?= go
 
-.PHONY: run test test-core vet build check
+.PHONY: run test test-core test-network vet build check
 
 run:
 	$(GO) run ./cmd/import-client
 
 test:
-	$(GO) test -race -count=1 ./...
+	$(GO) test -race -count=1 -timeout=120s ./...
 
 test-core:
 	$(GO) test -race -count=1 ./internal/application ./internal/adapters/fake
+
+test-network:
+	$(GO) test -race -count=1 -timeout=45s -v ./internal/testsupport/fakehis
 
 vet:
 	$(GO) vet ./...
