@@ -2,6 +2,7 @@ package main
 
 import (
 	"fyne.io/fyne/v2/app"
+
 	"github.com/medsoft-united-system/hl7-import-client/internal/adapters/fake"
 	"github.com/medsoft-united-system/hl7-import-client/internal/application"
 	"github.com/medsoft-united-system/hl7-import-client/internal/domain"

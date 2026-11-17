@@ -4,6 +4,7 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/widget"
+
 	"github.com/medsoft-united-system/hl7-import-client/internal/application"
 	"github.com/medsoft-united-system/hl7-import-client/internal/domain"
 )
@@ -13,7 +14,6 @@ func NewWindow(
 	service *application.ImportService,
 	patient domain.Patient,
 ) fyne.Window {
-
 	window := desktop.NewWindow("HL7 Import Client")
 	window.Resize(fyne.NewSize(900, 600))
 

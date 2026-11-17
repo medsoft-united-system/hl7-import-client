@@ -16,21 +16,11 @@ func newImportView(
 	importer ports.PatientImporter,
 	patient domain.Patient,
 ) fyne.CanvasObject {
-	resultLabel := widget.NewLabel("Тестовый импорт еще не выполнялся.")
+	resultLabel := widget.NewLabel("Тестовый импорт ещё не выполнялся.")
 
 	button := widget.NewButton("Импортировать тестового пациента", func() {
 		result, err := importer.ImportPatient(context.Background(), patient)
-		if err != nil {
-			resultLabel.SetText("Не удалось завершить тестовый импорт.")
-			return
-		}
-
-		text := fmt.Sprintf("Статус: %s", result.Status)
-		if result.PatientID != "" {
-			text += "\nТестовый UUID: " + result.PatientID
-		}
-
-		resultLabel.SetText(text)
+		resultLabel.SetText(importResultText(result, err))
 	})
 
 	return container.NewVBox(
@@ -39,4 +29,22 @@ func newImportView(
 		button,
 		resultLabel,
 	)
+}
+
+func importResultText(result domain.ImportResult, err error) string {
+	switch result.Status {
+	case domain.ImportUnknown:
+		return "Исход неизвестен. HIS могла сохранить пациента. Автоматическая повторная отправка не выполняется."
+	case domain.ImportNotSent:
+		return "Не отправлен. Данные пациента не переданы."
+	}
+	if err != nil {
+		// A transport error may contain credentials or remote diagnostics.
+		return "Не удалось завершить тестовый импорт."
+	}
+	text := fmt.Sprintf("Статус: %s", result.Status)
+	if result.PatientID != "" {
+		text += "\nТестовый UUID: " + result.PatientID
+	}
+	return text
 }
