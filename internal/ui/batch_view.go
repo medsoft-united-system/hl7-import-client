@@ -63,6 +63,8 @@ func newBatchView(service *application.BatchService, window fyne.Window, profile
 		state := resultText(r.Result)
 		if r.Sending {
 			state = "Отправляется…"
+		} else if !r.FinishedAt.IsZero() {
+			state += " · " + r.FinishedAt.Format("15:04:05 UTC")
 		}
 		item.(*widget.Label).SetText(fmt.Sprintf("%s · %s %s %s · диагнозов: %d\n%s\n%s\nUUID: %s · ACK: %s", r.Patient.ExternalPatientID, r.Patient.LastName, r.Patient.FirstName, r.Patient.MiddleName, len(r.Patient.Diagnoses), state, r.Result.Message, valueOrDash(r.Result.PatientID), valueOrDash(r.Result.ACKCode)))
 	})
