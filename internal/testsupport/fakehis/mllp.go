@@ -229,6 +229,9 @@ func (s *Server) response(message incoming, rejection string) (string, string) {
 		return "AR", "PROTOCOL: неподдерживаемое сообщение"
 	}
 	if message.kind == string(ports.ProbeMessage) {
+		if s.config.Scenario == InvalidResult {
+			return "AA", "NOT_CONNECTED"
+		}
 		return "AA", "CONNECTED"
 	}
 	switch s.config.Scenario {

@@ -24,7 +24,7 @@ func TestWindowImportAndJournal(t *testing.T) {
 	app := test.NewApp()
 	t.Cleanup(app.Quit)
 	service := application.NewImportService(fake.NewImporter())
-	window := NewWindow(app, service, demoPatient())
+	window := NewWindow(app, service, demoPatient(), nil)
 	window.Show()
 	t.Cleanup(window.Close)
 	tabs := window.Content().(*container.AppTabs)
