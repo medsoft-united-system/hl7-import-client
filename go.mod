@@ -2,7 +2,10 @@ module github.com/medsoft-united-system/hl7-import-client
 
 go 1.25.1
 
-require fyne.io/fyne/v2 v2.8.0
+require (
+	fyne.io/fyne/v2 v2.8.0
+	github.com/keybase/go-keychain v0.0.1
+)
 
 require (
 	fyne.io/systray v1.12.2 // indirect
