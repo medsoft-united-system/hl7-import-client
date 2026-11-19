@@ -1,5 +1,7 @@
 package domain
 
+import "time"
+
 type ImportStatus string
 
 const (
@@ -11,7 +13,11 @@ const (
 )
 
 type ImportResult struct {
-	Status    ImportStatus
-	PatientID string
-	Message   string
+	Status            ImportStatus
+	PatientID         string
+	Message           string
+	ACKCode           string
+	ControlID         string
+	CertificateSHA256 string
+	Duration          time.Duration
 }

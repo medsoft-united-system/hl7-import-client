@@ -1,6 +1,6 @@
 GO ?= go
 
-.PHONY: run test test-core test-network test-keychain vet build check
+.PHONY: run test test-core test-network test-keychain vet build check client-cert package
 
 run:
 	$(GO) run ./cmd/import-client
@@ -25,3 +25,10 @@ build:
 	$(GO) build -o build/import-client ./cmd/import-client
 
 check: test vet build
+
+# Run from the project root; quoted paths with spaces are supported by the CLI.
+client-cert:
+	$(GO) run ./cmd/client-cert -mode csr -cn "$(CN)"
+
+package:
+	sh scripts/package-macos.sh

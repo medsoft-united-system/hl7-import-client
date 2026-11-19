@@ -254,6 +254,9 @@ func (s *ConnectionService) publish(generation uint64, connection *ports.Prepare
 func (s *ConnectionService) Access(parent context.Context) (domain.Credential, error) {
 	s.operations.Lock()
 	defer s.operations.Unlock()
+	return s.accessLocked(parent)
+}
+func (s *ConnectionService) accessLocked(parent context.Context) (domain.Credential, error) {
 	if parent.Err() != nil {
 		return domain.Credential{}, publicError(parent.Err(), domain.OperationCanceled)
 	}
@@ -321,4 +324,34 @@ func (s *ConnectionService) Access(parent context.Context) (domain.Credential, e
 	}
 	s.session = refreshed
 	return refreshed.AccessToken, nil
+}
+
+// WithSession pins a prepared transport and access token to one profile for a send.
+// Invalidate cancels the whole exchange, including after the auth step.
+func (s *ConnectionService) WithSession(parent context.Context, send func(context.Context, domain.Credential, ports.MLLPClient) error) error {
+	s.operations.Lock()
+	defer s.operations.Unlock()
+	access, err := s.accessLocked(parent)
+	if err != nil {
+		return err
+	}
+	ctx, cancel := context.WithCancel(parent)
+	defer cancel()
+	s.mu.Lock()
+	connection := s.connection
+	generation := s.generation
+	if connection == nil || connection.Transport == nil || s.session.AccessToken.Value() != access.Value() {
+		s.mu.Unlock()
+		return domain.ConnectionError{Code: domain.NotConnected}
+	}
+	s.cancel = cancel
+	s.mu.Unlock()
+	defer func() {
+		s.mu.Lock()
+		if s.generation == generation {
+			s.cancel = nil
+		}
+		s.mu.Unlock()
+	}()
+	return send(ctx, access, connection.Transport)
 }

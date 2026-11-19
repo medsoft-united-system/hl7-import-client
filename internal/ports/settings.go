@@ -27,10 +27,11 @@ type MLLPProber interface {
 	Probe(context.Context, domain.Credential) (CertificateInfo, error)
 }
 type PreparedConnection struct {
-	Profile domain.ConnectionProfile
-	Binding string
-	Auth    AuthPeer
-	MLLP    MLLPProber
+	Profile   domain.ConnectionProfile
+	Binding   string
+	Auth      AuthPeer
+	MLLP      MLLPProber
+	Transport MLLPClient
 }
 type ConnectionFactory interface {
 	Prepare(context.Context, domain.ConnectionProfile) (PreparedConnection, error)

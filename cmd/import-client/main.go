@@ -8,17 +8,15 @@ import (
 	"fyne.io/fyne/v2/app"
 
 	"github.com/medsoft-united-system/hl7-import-client/internal/adapters/connection"
-	"github.com/medsoft-united-system/hl7-import-client/internal/adapters/fake"
+	"github.com/medsoft-united-system/hl7-import-client/internal/adapters/hl7"
 	"github.com/medsoft-united-system/hl7-import-client/internal/adapters/settings"
+	"github.com/medsoft-united-system/hl7-import-client/internal/adapters/xmlimport"
 	"github.com/medsoft-united-system/hl7-import-client/internal/application"
-	"github.com/medsoft-united-system/hl7-import-client/internal/domain"
 	"github.com/medsoft-united-system/hl7-import-client/internal/ui"
 )
 
 func main() {
 	desktop := app.NewWithID("org.medsoft.hl7-import-client")
-	importer := fake.NewImporter()
-	service := application.NewImportService(importer)
 	configDir, err := os.UserConfigDir()
 	if err != nil {
 		configDir = ""
@@ -31,15 +29,9 @@ func main() {
 	loadError := connections.Load(context.Background())
 	defer connections.Invalidate()
 
-	patient := domain.Patient{
-		ExternalPatientID: "000042",
-		FirstName:         "Иван",
-		LastName:          "Учебный",
-		Sex:               domain.SexMale,
-		BirthDate:         "2000-01-15",
-	}
-
-	window := ui.NewWindow(desktop, service, patient, connections)
+	importer := application.NewRemoteImporter(connections, hl7.NewCodec())
+	batch := application.NewBatchService(xmlimport.FileReader{}, importer)
+	window := ui.NewDesktop(desktop, batch, connections)
 	if loadError != nil {
 		ui.ShowSettingsError(window, loadError)
 	}
