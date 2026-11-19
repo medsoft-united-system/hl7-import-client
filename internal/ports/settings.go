@@ -21,6 +21,7 @@ type CredentialStore interface {
 type AuthPeer interface {
 	AuthClient
 	Certificate() CertificateInfo
+	Close()
 }
 type MLLPProber interface {
 	Probe(context.Context, domain.Credential) (CertificateInfo, error)

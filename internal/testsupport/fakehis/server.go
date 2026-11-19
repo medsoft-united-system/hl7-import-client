@@ -33,6 +33,8 @@ const (
 )
 
 type Config struct {
+	HTTPSHandler                  http.Handler
+	RequestHTTPSClientCertificate bool
 	Scenario                      Scenario
 	FragmentReply                 bool
 	ClientCommonName              string
@@ -88,8 +90,14 @@ func Start(t testing.TB, config Config) *Server {
 	s := &Server{t: t, config: config, certificates: certs, key: domain.NewCredential("fake-api-key-" + rand.Text()), ctx: ctx, cancel: cancel, connections: make(map[net.Conn]struct{}), committed: make(chan struct{})}
 	t.Cleanup(s.Close)
 	s.https = httptest.NewUnstartedServer(s.authHandler())
+	if config.HTTPSHandler != nil {
+		s.https.Config.Handler = config.HTTPSHandler
+	}
 	s.https.Config.ErrorLog = log.New(io.Discard, "", 0)
 	s.https.TLS = &tls.Config{MinVersion: tls.VersionTLS13, Certificates: []tls.Certificate{certs.server}}
+	if config.RequestHTTPSClientCertificate {
+		s.https.TLS.ClientAuth = tls.RequestClientCert
+	}
 	s.https.StartTLS()
 	s.listener, err = tls.Listen("tcp", "127.0.0.1:0", &tls.Config{MinVersion: tls.VersionTLS13, Certificates: []tls.Certificate{certs.server}, ClientAuth: tls.RequireAndVerifyClientCert, ClientCAs: certs.roots})
 	if err != nil {
