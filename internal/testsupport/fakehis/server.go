@@ -33,6 +33,7 @@ const (
 )
 
 type Config struct {
+	TrackPatients                 bool
 	HTTPSHandler                  http.Handler
 	RequestHTTPSClientCertificate bool
 	Scenario                      Scenario
@@ -66,6 +67,8 @@ type Server struct {
 	wg                    sync.WaitGroup
 	closeOnce, commitOnce sync.Once
 	committed             chan struct{}
+	patients              map[string]string
+	noACKNext             bool
 }
 
 func (*Server) String() string   { return "fake HIS [credentials hidden]" }
@@ -170,3 +173,15 @@ func (s *Server) accept() {
 		}()
 	}
 }
+
+func (s *Server) SetScenario(value Scenario) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.config.Scenario = value
+}
+func (s *Server) currentScenario() Scenario {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.config.Scenario
+}
+func (s *Server) NoACKForNextPatient() { s.mu.Lock(); defer s.mu.Unlock(); s.noACKNext = true }

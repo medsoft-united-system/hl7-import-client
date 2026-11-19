@@ -87,7 +87,7 @@ func (f *Factory) Prepare(ctx context.Context, p domain.ConnectionProfile) (port
 		hash.Write(part)
 		hash.Write([]byte{0})
 	}
-	return ports.PreparedConnection{Profile: p, Binding: hex.EncodeToString(hash.Sum(nil)), Auth: auth, MLLP: probe}, nil
+	return ports.PreparedConnection{Profile: p, Binding: hex.EncodeToString(hash.Sum(nil)), Auth: auth, MLLP: probe, Transport: probe}, nil
 }
 
 func readMaterial(name string, private bool) ([]byte, error) {

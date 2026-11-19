@@ -57,7 +57,7 @@ func finishFrame(reader *bufio.Reader, payload []byte) ([]byte, error) {
 	return payload, nil
 }
 
-type incoming struct{ controlID, kind, access string }
+type incoming struct{ controlID, kind, access, patientID string }
 
 // Only the agreed envelope is inspected here. No real patient/diagnosis
 // validation, production JWT validation or XML mapping is implemented.
@@ -77,6 +77,12 @@ func parseEnvelope(payload []byte) (incoming, string) {
 	}
 	if !supportedStructure(segments, result.kind) {
 		return result, "PROTOCOL"
+	}
+	if result.kind == string(ports.PatientMessage) {
+		pid := strings.Split(segments[3], "|")
+		if len(pid) > 3 {
+			result.patientID = strings.Split(pid[3], "^")[0]
+		}
 	}
 	return result, ""
 }
@@ -183,27 +189,50 @@ func (s *Server) processPayload(payload []byte, state tls.ConnectionState) []byt
 }
 
 func (s *Server) authorized(access string) bool {
-	return s.config.Role == ports.HL7ImportRole && s.config.Scenario != RejectAccess && s.validAccess(access)
+	return s.config.Role == ports.HL7ImportRole && s.currentScenario() != RejectAccess && s.validAccess(access)
 }
 
 func (s *Server) commitsPatient(message incoming, rejection string) bool {
-	return rejection == "" && message.kind == string(ports.PatientMessage) && (s.config.Scenario == Accept || s.config.Scenario == NoACK)
+	return rejection == "" && message.kind == string(ports.PatientMessage) && (s.currentScenario() == Accept || s.currentScenario() == NoACK)
 }
 
 func (s *Server) replyFrame(message incoming, rejection string) []byte {
 	code, text := s.response(message, rejection)
 	if s.commitsPatient(message, rejection) {
 		s.mu.Lock()
-		s.stats.CommittedPatients++
+		committed := true
+		if s.config.TrackPatients {
+			if s.patients == nil {
+				s.patients = map[string]string{}
+			}
+			if _, exists := s.patients[message.patientID]; exists {
+				code, text = "AE", "DUPLICATE: пациент уже импортирован"
+				committed = false
+			} else {
+				text = fmt.Sprintf("10000000-0000-4000-8000-%012d", s.stats.CommittedPatients+1)
+				s.patients[message.patientID] = text
+			}
+		}
+		if committed {
+			s.stats.CommittedPatients++
+		}
 		s.mu.Unlock()
-		s.commitOnce.Do(func() { close(s.committed) })
+		if committed {
+			s.commitOnce.Do(func() { close(s.committed) })
+		}
 	}
-	if s.config.Scenario == NoACK && rejection == "" {
+	s.mu.Lock()
+	noACK := s.noACKNext && message.kind == string(ports.PatientMessage)
+	if noACK {
+		s.noACKNext = false
+	}
+	s.mu.Unlock()
+	if (s.currentScenario() == NoACK || noACK) && rejection == "" {
 		<-s.ctx.Done()
 		return nil
 	}
 	correlation := message.controlID
-	if s.config.Scenario == WrongCorrelation && rejection == "" {
+	if s.currentScenario() == WrongCorrelation && rejection == "" {
 		correlation = "different-control-id"
 	}
 	return ackFrame(message, code, correlation, text, rejection == "AUTH")
@@ -229,12 +258,12 @@ func (s *Server) response(message incoming, rejection string) (string, string) {
 		return "AR", "PROTOCOL: неподдерживаемое сообщение"
 	}
 	if message.kind == string(ports.ProbeMessage) {
-		if s.config.Scenario == InvalidResult {
+		if s.currentScenario() == InvalidResult {
 			return "AA", "NOT_CONNECTED"
 		}
 		return "AA", "CONNECTED"
 	}
-	switch s.config.Scenario {
+	switch s.currentScenario() {
 	case Duplicate:
 		return "AE", "DUPLICATE: пациент уже импортирован"
 	case Validation:
