@@ -36,6 +36,7 @@ type connectionSettings struct {
 	dialogCancel                                                        *widget.Button
 	message, httpsStatus, mllpStatus, httpsCertificate, mllpCertificate *widget.Label
 	pickers                                                             []*widget.Button
+	importBusy                                                          bool
 	busy, dirty, loading                                                bool
 	closed                                                              atomic.Bool
 	cancel                                                              context.CancelFunc
@@ -119,39 +120,17 @@ func (v *connectionSettings) changed() {
 	v.controls()
 }
 func (v *connectionSettings) controls() {
+	busy := v.busy || v.importBusy
 	for _, entry := range v.fields {
-		if v.busy {
-			entry.Disable()
-		} else {
-			entry.Enable()
-		}
+		enable(entry, !busy)
 	}
-	if v.busy {
-		v.key.Disable()
-		v.saveButton.Disable()
-		v.checkButton.Disable()
-		v.cancelButton.Enable()
-	} else {
-		v.key.Enable()
-		v.saveButton.Enable()
-		v.cancelButton.Disable()
-		if v.dirty || v.controller.Snapshot().Profile.CredentialRef == "" {
-			v.checkButton.Disable()
-		} else {
-			v.checkButton.Enable()
-		}
-	}
+	enable(v.key, !busy)
+	enable(v.saveButton, !busy)
+	enable(v.checkButton, !busy && !v.dirty && v.controller.Snapshot().Profile.CredentialRef != "")
+	enable(v.cancelButton, v.busy)
+	enable(v.dialogCancel, v.busy)
 	for _, button := range v.pickers {
-		if v.busy {
-			button.Disable()
-		} else {
-			button.Enable()
-		}
-	}
-	if v.busy {
-		v.dialogCancel.Enable()
-	} else {
-		v.dialogCancel.Disable()
+		enable(button, !busy)
 	}
 }
 
@@ -178,7 +157,7 @@ func (v *connectionSettings) showError(err error) {
 	v.setMessage(settingsErrorText(err), importance)
 }
 func (v *connectionSettings) save() {
-	if v.busy {
+	if v.busy || v.importBusy {
 		return
 	}
 	p, err := v.profile()
@@ -206,7 +185,7 @@ func (v *connectionSettings) save() {
 }
 
 func (v *connectionSettings) check() {
-	if v.busy || v.dirty {
+	if v.busy || v.importBusy || v.dirty {
 		return
 	}
 	v.httpsStatus.SetText("HTTPS: проверка…")
