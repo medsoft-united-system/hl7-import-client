@@ -98,3 +98,17 @@ func TestAuthRejectionClearsConnectionStatus(t *testing.T) {
 		t.Fatal("auth rejection retained connected status")
 	}
 }
+
+func TestActualExchangePreviewsReachImportResult(t *testing.T) {
+	r, _, patients := remote(t, fakehis.Accept)
+	result, e := r.ImportPatient(context.Background(), patients[0])
+	if e != nil {
+		t.Fatal(e)
+	}
+	if !strings.Contains(result.RequestHL7, "MSH|") || !strings.Contains(result.RequestHL7, "UAC|") || !strings.Contains(result.ResponseHL7, "MSA|AA|") {
+		t.Fatal("exchange text missing from result")
+	}
+	if strings.Contains(result.RequestHL7, r.connections.session.AccessToken.Value()) {
+		t.Fatal("access leaked into preview")
+	}
+}

@@ -232,6 +232,7 @@ type batchJournal struct {
 func newBatchJournal(service *application.BatchService) *batchJournal {
 	v := &batchJournal{}
 	text := widget.NewLabel("")
+	text.TextStyle = fyne.TextStyle{Monospace: true}
 	text.Wrapping = fyne.TextWrapWord
 	v.refresh = func() {
 		var b strings.Builder
@@ -240,6 +241,14 @@ func newBatchJournal(service *application.BatchService) *batchJournal {
 				continue
 			}
 			fmt.Fprintf(&b, "%s · пакет %s · ID XML: %s\n%s · UUID: %s · ACK: %s\n%s\nControl ID: %s · %s · %s\nUAC: [скрыто] · SHA-256: %s\n\n", e.FinishedAt.Format("02.01.2006 15:04:05 UTC"), e.BatchID, e.ExternalPatientID, resultText(e.Result), valueOrDash(e.Result.PatientID), valueOrDash(e.Result.ACKCode), e.Result.Message, valueOrDash(e.Result.ControlID), "ADT^A28^ADT_A05", e.Result.Duration, valueOrDash(e.Result.CertificateSHA256))
+			if e.Result.RequestHL7 != "" {
+				fmt.Fprintf(&b, "HL7-запрос (попытка отправки; JWT, ФИО и дата рождения скрыты):\n%s\n\n", e.Result.RequestHL7)
+			}
+			if e.Result.ResponseHL7 != "" {
+				fmt.Fprintf(&b, "HL7-ответ ACK (проверенные поля; техническая диагностика скрыта):\n%s\n\n", e.Result.ResponseHL7)
+			} else if e.Result.RequestHL7 != "" {
+				b.WriteString("HL7-ответ: достоверный ACK не получен.\n\n")
+			}
 		}
 		if b.Len() == 0 {
 			b.WriteString("Попыток импорта пока нет.")

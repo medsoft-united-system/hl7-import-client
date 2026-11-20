@@ -33,6 +33,7 @@ func (r *RemoteImporter) ImportPatient(ctx context.Context, p domain.Patient) (d
 		exchange, e := transport.Exchange(ctx, message)
 		result.CertificateSHA256 = exchange.PeerCertificate.SHA256Fingerprint
 		if exchange.Transmission != ports.TransmissionNotStarted {
+			result.RequestHL7 = message.Preview
 			result.Status = domain.ImportUnknown
 			result.Message = "Исход неизвестен: нет достоверного ACK. Автоматический повтор не выполняется."
 		}
@@ -43,6 +44,7 @@ func (r *RemoteImporter) ImportPatient(ctx context.Context, p domain.Patient) (d
 		if e != nil {
 			return e
 		}
+		result.ResponseHL7 = ack.Preview
 		result.ACKCode = string(ack.Code)
 		switch ack.Code {
 		case ports.AckAccepted:

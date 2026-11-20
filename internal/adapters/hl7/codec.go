@@ -50,7 +50,7 @@ func (c *Codec) EncodePatient(p domain.Patient, key domain.Credential, id string
 	if len(text) > ports.MaxPayloadBytes {
 		return m, invalid()
 	}
-	return ports.Message{ControlID: id, Kind: ports.PatientMessage, Body: ports.NewPayload([]byte(text))}, nil
+	return ports.Message{ControlID: id, Kind: ports.PatientMessage, Body: ports.NewPayload([]byte(text)), Preview: requestPreview(text)}, nil
 }
 func (c *Codec) EncodeProbe(key domain.Credential, id string, at time.Time) (ports.Message, error) {
 	text, e := envelope(key, id, at, ports.ProbeMessage)
@@ -58,7 +58,7 @@ func (c *Codec) EncodeProbe(key domain.Credential, id string, at time.Time) (por
 		return ports.Message{}, e
 	}
 	text += "NCK|" + at.Format("20060102150405-0700") + "\r"
-	return ports.Message{ControlID: id, Kind: ports.ProbeMessage, Body: ports.NewPayload([]byte(text))}, nil
+	return ports.Message{ControlID: id, Kind: ports.ProbeMessage, Body: ports.NewPayload([]byte(text)), Preview: requestPreview(text)}, nil
 }
 func (c *Codec) DecodeAck(payload ports.Payload, request ports.Message) (ports.Acknowledgement, error) {
 	var ack ports.Acknowledgement
@@ -138,5 +138,6 @@ func (c *Codec) DecodeAck(payload ports.Payload, request ports.Message) (ports.A
 	default:
 		return ack, invalid()
 	}
+	ack.Preview = acknowledgementPreview(msh, ack, len(segments) == 3)
 	return ack, nil
 }

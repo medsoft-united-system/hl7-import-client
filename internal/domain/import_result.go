@@ -13,11 +13,13 @@ const (
 )
 
 type ImportResult struct {
-	Status            ImportStatus
-	PatientID         string
-	Message           string
-	ACKCode           string
-	ControlID         string
-	CertificateSHA256 string
-	Duration          time.Duration
+	// Redacted display text only; raw payloads and credentials are never stored.
+	RequestHL7, ResponseHL7 string
+	Status                  ImportStatus
+	PatientID               string
+	Message                 string
+	ACKCode                 string
+	ControlID               string
+	CertificateSHA256       string
+	Duration                time.Duration
 }
