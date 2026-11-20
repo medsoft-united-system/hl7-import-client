@@ -34,6 +34,8 @@ const (
 )
 
 type Message struct {
+	// Preview contains only a redacted display projection, never the raw UAC.
+	Preview   string
 	ControlID string
 	Kind      MessageKind
 	Body      Payload
@@ -49,6 +51,8 @@ const (
 
 // Text is decoded MSA-3 (UUID/CONNECTED or a safe profile error).
 type Acknowledgement struct {
+	// Preview contains validated fields and normalized error diagnostics.
+	Preview       string
 	Code          AcknowledgementCode
 	CorrelationID string
 	Text          string

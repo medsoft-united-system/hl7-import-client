@@ -1,0 +1,48 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Patients>
+    <!--Синтетические данные: 3 пациента, 3 диагноза. Повторный импорт показывает дубликаты.-->
+    <Patient>
+        <id>demo-20261120-001</id>
+        <firstName>Альфа</firstName>
+        <lastName>Демонстрационный</lastName>
+        <patronymicName>Тестовый</patronymicName>
+        <sex>М</sex>
+        <birthDate>1990-01-15</birthDate>
+        <diagnoses />
+    </Patient>
+    <Patient>
+        <id>demo-20261120-002</id>
+        <firstName>Бета</firstName>
+        <lastName>Демонстрационный</lastName>
+        <patronymicName>Тестовый</patronymicName>
+        <sex>Ж</sex>
+        <birthDate>1985-03-22</birthDate>
+        <diagnoses>
+            <diagnosis>
+                <diagnosed_at>2023-05-14T10:20:00</diagnosed_at>
+                <icdCode>J45.9</icdCode>
+                <icdTitle>Астма неуточненная</icdTitle>
+            </diagnosis>
+        </diagnoses>
+    </Patient>
+    <Patient>
+        <id>demo-20261120-003</id>
+        <firstName>Гамма</firstName>
+        <lastName>Демонстрационный</lastName>
+        <patronymicName>Тестовый</patronymicName>
+        <sex>М</sex>
+        <birthDate>1978-11-05</birthDate>
+        <diagnoses>
+            <diagnosis>
+                <diagnosed_at>2022-01-10T09:15:00</diagnosed_at>
+                <icdCode>I10</icdCode>
+                <icdTitle>Эссенциальная (первичная) гипертензия</icdTitle>
+            </diagnosis>
+            <diagnosis>
+                <diagnosed_at>2024-03-22T14:30:00</diagnosed_at>
+                <icdCode>E78.5</icdCode>
+                <icdTitle>Гиперлипидемия неуточненная</icdTitle>
+            </diagnosis>
+        </diagnoses>
+    </Patient>
+</Patients>

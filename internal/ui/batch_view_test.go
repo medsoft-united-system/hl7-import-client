@@ -1,12 +1,14 @@
 package ui
 
 import (
+	"context"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/test"
 	"github.com/medsoft-united-system/hl7-import-client/internal/adapters/fake"
 	"github.com/medsoft-united-system/hl7-import-client/internal/adapters/xmlimport"
 	"github.com/medsoft-united-system/hl7-import-client/internal/application"
 	"github.com/medsoft-united-system/hl7-import-client/internal/domain"
+	"strings"
 	"testing"
 	"time"
 )
@@ -60,5 +62,29 @@ func TestBatchUIValidateImportJournalAndNew(t *testing.T) {
 	test.Tap(v.newButton)
 	if batch.Snapshot().Total != 0 || len(batch.Journal()) != 50 {
 		t.Fatal("reset lost history")
+	}
+}
+
+type journalPreviewImporter struct{}
+
+func (journalPreviewImporter) ImportPatient(context.Context, domain.Patient) (domain.ImportResult, error) {
+	return domain.ImportResult{Status: domain.ImportAccepted, RequestHL7: "MSH|request\nUAC|[скрыто]\nPID|demo", ResponseHL7: "MSH|ack\nMSA|AA|request|uuid"}, nil
+}
+func TestJournalDisplaysRequestAndACK(t *testing.T) {
+	app := test.NewApp()
+	defer app.Quit()
+	service := application.NewBatchService(xmlimport.FileReader{}, journalPreviewImporter{})
+	if e := service.Prepare(context.Background(), "../../examples/demo/01-success.xml", "Europe/Moscow"); e != nil {
+		t.Fatal(e)
+	}
+	if e := service.Run(context.Background(), func() {}); e != nil {
+		t.Fatal(e)
+	}
+	journal := newBatchJournal(service)
+	text := visibleText(journal.root)
+	for _, want := range []string{"HL7-запрос", "HL7-ответ", "MSH|request", "MSA|AA|request|uuid", "UAC|[скрыто]"} {
+		if !strings.Contains(text, want) {
+			t.Fatalf("journal missing %q", want)
+		}
 	}
 }
