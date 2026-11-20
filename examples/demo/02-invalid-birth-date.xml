@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Patients>
+    <!--Синтетические данные: во второй записи несуществующая дата 2000-02-30. Весь файл должен быть отклонён до отправки.-->
+    <Patient>
+        <id>demo-20261120-011</id>
+        <firstName>Дельта</firstName>
+        <lastName>Демонстрационный</lastName>
+        <patronymicName>Тестовый</patronymicName>
+        <sex>М</sex>
+        <birthDate>2000-01-15</birthDate>
+        <diagnoses />
+    </Patient>
+    <Patient>
+        <id>demo-20261120-012</id>
+        <firstName>Ошибка</firstName>
+        <lastName>Демонстрационный</lastName>
+        <patronymicName>Тестовый</patronymicName>
+        <sex>Ж</sex>
+        <birthDate>2000-02-30</birthDate>
+        <diagnoses />
+    </Patient>
+</Patients>
