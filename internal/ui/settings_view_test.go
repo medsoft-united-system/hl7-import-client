@@ -68,6 +68,9 @@ func TestSettingsSaveAndTwoChannelDiagnostics(t *testing.T) {
 	if !service.Snapshot().Report.Connected || !strings.Contains(v.httpsStatus.Text, "подтверждено") || !strings.Contains(v.mllpStatus.Text, "подтверждено") {
 		t.Fatal("connection diagnostics incomplete")
 	}
+	if !strings.Contains(v.message.Text, "Готово к импорту пациентов в HIS") || strings.Contains(v.message.Text, "демонстрацион") {
+		t.Fatal("success misrepresents real import")
+	}
 	if v.message.Importance != widget.SuccessImportance {
 		t.Fatal("overall status must turn green only after both channels succeed")
 	}
