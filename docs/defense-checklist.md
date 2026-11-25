@@ -2,7 +2,7 @@
 
 ## До показа
 
-- Лев подтверждает готовность HTTPS service auth, роли HL7Import, настоящего MLLP/mTLS listener/HL7 codec, атомарного импорта и аудита. В проверенном HIS main этого listener пока нет.
+- Лев подтверждает готовность HTTPS service auth, роли HL7Import, настоящего MLLP/mTLS listener/HL7 codec, атомарного импорта и аудита. В HIS эти компоненты уже реализованы и слиты вместе с L7 (проверенный commit b318f5e); перед показом нужно проверить конфигурацию и готовность конкретного стенда.
 - Подготовлены HTTPS origin, MLLP hostname/port, соответствующие CA, client certificate с ClientAuth и его private key (0600), API key аккаунта HL7Import. Токены, CA key, JWT signing key и БД не сбрасываются.
 - На машине показа проходят `make check`, `make package`; запускается нативное приложение из `build/HL7 Import Client.app` или `make run`.
 - Для результата 50/0/0 нужна согласованная чистая тестовая HIS без внешних ID из файла. Не очищать рабочую БД автоматически: состояние тестовых данных согласует владелец HIS.

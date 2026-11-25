@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Patients>
+    <!--Синтетические данные. Два пациента имеют одинаковый внешний id. Проверка должна отклонить весь файл до отправки в HIS.-->
+    <Patient>
+        <id>demo-20261120-021</id>
+        <firstName>Первый</firstName>
+        <lastName>Демонстрационный</lastName>
+        <patronymicName>Тестовый</patronymicName>
+        <sex>М</sex>
+        <birthDate>1990-02-10</birthDate>
+        <diagnoses />
+    </Patient>
+    <Patient>
+        <id>demo-20261120-021</id>
+        <firstName>Второй</firstName>
+        <lastName>Демонстрационный</lastName>
+        <patronymicName>Тестовый</patronymicName>
+        <sex>Ж</sex>
+        <birthDate>1992-06-20</birthDate>
+        <diagnoses />
+    </Patient>
+</Patients>

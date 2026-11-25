@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Patients>
+    <!--Синтетические данные. После 01-success.xml ожидаются 1 дубликат и 2 новых пациента. У нового пациента один код диагноза повторён с разными датами.-->
+    <Patient>
+        <id>demo-20261120-001</id>
+        <firstName>Альфа</firstName>
+        <lastName>Демонстрационный</lastName>
+        <patronymicName>Тестовый</patronymicName>
+        <sex>М</sex>
+        <birthDate>1990-01-15</birthDate>
+        <diagnoses />
+    </Patient>
+    <Patient>
+        <id>demo-20261120-004</id>
+        <firstName>Дельта</firstName>
+        <lastName>Демонстрационный</lastName>
+        <patronymicName>Тестовый</patronymicName>
+        <sex>М</sex>
+        <birthDate>1988-07-12</birthDate>
+        <diagnoses>
+            <diagnosis>
+                <diagnosed_at>2022-01-10T09:15:00</diagnosed_at>
+                <icdCode>I10</icdCode>
+                <icdTitle>Эссенциальная (первичная) гипертензия</icdTitle>
+            </diagnosis>
+            <diagnosis>
+                <diagnosed_at>2024-03-22T14:30:00</diagnosed_at>
+                <icdCode>I10</icdCode>
+                <icdTitle>Эссенциальная (первичная) гипертензия</icdTitle>
+            </diagnosis>
+        </diagnoses>
+    </Patient>
+    <Patient>
+        <id>demo-20261120-005</id>
+        <firstName>Эпсилон</firstName>
+        <lastName>Демонстрационный</lastName>
+        <patronymicName>Тестовый</patronymicName>
+        <sex>Ж</sex>
+        <birthDate>1995-09-18</birthDate>
+        <diagnoses />
+    </Patient>
+</Patients>

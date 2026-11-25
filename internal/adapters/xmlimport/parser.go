@@ -228,5 +228,8 @@ func LocalTime(value, zone string) (time.Time, error) {
 	if len(matches) != 1 {
 		return time.Time{}, errors.New("diagnosed_at неоднозначно или не существует в SourceTimeZone.")
 	}
+	if err := domain.ValidateClinicalTimeOffset(matches[0]); err != nil {
+		return time.Time{}, err
+	}
 	return matches[0], nil
 }

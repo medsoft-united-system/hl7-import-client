@@ -213,7 +213,7 @@ func (v *connectionSettings) check() {
 			return
 		}
 		if report.Connected {
-			v.setMessage("HTTPS и MLLP подтверждены. Импорт пациентов пока работает в демонстрационном режиме.", widget.SuccessImportance)
+			v.setMessage("HTTPS и MLLP подтверждены. Готово к импорту пациентов в HIS.", widget.SuccessImportance)
 		}
 	})
 	diagnostic.Show()
